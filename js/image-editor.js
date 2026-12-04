@@ -98,6 +98,14 @@ const increaseScale = () => {
 
 //Эффекты
 
+
+// Применить текущий выбранный эффект с заданным значением
+const applyCurrentEffect = (value) => {
+  const activeEffect = document.querySelector('.effects__radio:checked').value;
+  const effect = EFFECTS[activeEffect];
+  effect.apply(value);
+};
+
 // Инициализация слайдера noUiSlider
 const initSlider = () => {
   noUiSlider.create(effectLevelSlider, {
@@ -116,13 +124,6 @@ const initSlider = () => {
     effectLevelValue.value = value;
     applyCurrentEffect(value);
   });
-};
-
-// Применить текущий выбранный эффект с заданным значением
-const applyCurrentEffect = (value) => {
-  const activeEffect = document.querySelector('.effects__radio:checked').value;
-  const effect = EFFECTS[activeEffect];
-  effect.apply(value);
 };
 
 // Обновить настройки слайдера под выбранный эффект
@@ -176,6 +177,7 @@ initSlider();
 const resetEditor = () => {
   updateScale(SCALE_DEFAULT);
   document.querySelector('#effect-none').checked = true;
+  effectLevelContainer.classList.add('hidden');
   updateSliderForEffect('none');
 };
 
