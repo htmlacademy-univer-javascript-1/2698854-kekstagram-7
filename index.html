@@ -46,7 +46,7 @@
                   <!-- Изменение размера изображения -->
                   <fieldset class="img-upload__scale  scale">
                     <button type="button" class="scale__control  scale__control--smaller">Уменьшить</button>
-                    <input type="text" class="scale__control  scale__control--value" value="55%" title="Image Scale" name="scale" readonly>
+                    <input type="text" class="scale__control  scale__control--value" value="100%" title="Image Scale" name="scale" readonly>
                     <button type="button" class="scale__control  scale__control--bigger">Увеличить</button>
                   </fieldset>
 
@@ -155,8 +155,8 @@
 
           <!-- Комментарии к изображению -->
           <div class="social__comment-count">
-            <span class="social__comment-shown">0</span> из
-            <span class="comments-count">0</span> комментариев
+            <span class="social__comment-shown-count">0</span> из
+            <span class="social__comment-total-count">0</span> комментариев
           </div>
           <ul class="social__comments">
             <li class="social__comment">
@@ -222,6 +222,15 @@
       <div class="error__inner">
         <h2 class="error__title">Ошибка загрузки файла</h2>
         <button type="button" class="error__button">Загрузить другой файл</button>
+      </div>
+    </section>
+  </template>
+
+  <template id="data-error">
+    <section class="error data-error">
+      <div class="error__inner">
+        <h2 class="error__title">Не удалось загрузить данные</h2>
+        <button type="button" class="error__button">Попробовать ещё раз</button>
       </div>
     </section>
   </template>
