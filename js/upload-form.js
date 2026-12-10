@@ -4,6 +4,11 @@ import { sendData } from './api.js';
 import { showSuccessMessage, showErrorMessage } from './messages.js';
 import { resetEditor } from './image-editor.js';
 
+//Константы для валидации
+const MAX_HASHTAGS_COUNT = 5;
+const MAX_COMMENT_LENGTH = 140;
+const HASHTAG_REGEXP = /^#[a-zа-яё0-9]{1,19}$/i;
+
 //Элементы формы
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = uploadForm.querySelector('.img-upload__input');
@@ -16,11 +21,6 @@ const effectPreviews = document.querySelectorAll('.effects__preview');
 
 // Переменная для хранения URL выбранного файла
 let currentObjectUrl = null;
-
-//Константы для валидации
-const MAX_HASHTAGS_COUNT = 5;
-const MAX_COMMENT_LENGTH = 140;
-const HASHTAG_REGEXP = /^#[a-zа-яё0-9]{1,19}$/i;
 
 //Функции валидации
 const getHashtags = (value) => value.trim().split(/\s+/).filter(Boolean);
@@ -53,8 +53,6 @@ pristine.addValidator(descriptionField, validateComment, `Длина комме�
 const openUploadForm = () => {
   uploadOverlay.classList.remove('hidden');
   document.body.classList.add('modal-open');
-
-  // Сбрасываем масштаб и эффекты при открытии (исправляет тест 2.2)
   resetEditor();
 };
 
@@ -64,23 +62,17 @@ const closeUploadForm = () => {
   uploadInput.value = '';
   uploadOverlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
-
-  // Сбрасываем ошибки Pristine
   pristine.reset();
-
-  // Освобождаем память от временной ссылки на файл
   if (currentObjectUrl) {
     URL.revokeObjectURL(currentObjectUrl);
     currentObjectUrl = null;
   }
-
   resetEditor();
 };
 
 //Обработчик Esc
 const onEscKeyDown = (event) => {
   if (event.key === 'Escape' && !uploadOverlay.classList.contains('hidden')) {
-    //Если на странице есть открытое сообщение — не трогаем форму
     if (document.querySelector('.success, .error, .data-error')) {
       return;
     }
@@ -89,7 +81,7 @@ const onEscKeyDown = (event) => {
 };
 
 //блокировка Esc внутри полей ввода
-const blockEsc = (event) => {
+const onEscInField = (event) => {
   if (event.key === 'Escape') {
     event.stopPropagation();
   }
@@ -98,39 +90,29 @@ const blockEsc = (event) => {
 //Подстановка выбранного фото в превью
 const updatePreview = () => {
   const file = uploadInput.files[0];
-
   if (!file) {
     return;
   }
-
   if (currentObjectUrl) {
     URL.revokeObjectURL(currentObjectUrl);
   }
-
   currentObjectUrl = URL.createObjectURL(file);
-
   previewImage.src = currentObjectUrl;
-
   effectPreviews.forEach((preview) => {
     preview.style.backgroundImage = `url('${currentObjectUrl}')`;
   });
 };
 
 // === Обработчики событий ===
-
-// Выбор файла
 uploadInput.addEventListener('change', () => {
   updatePreview();
   openUploadForm();
 });
 
-// Кнопка закрытия
 uploadCancelButton.addEventListener('click', closeUploadForm);
 
-// Esc на document (постоянно, с проверкой состояния)
 document.addEventListener('keydown', onEscKeyDown);
 
-// Отправка формы через AJAX
 uploadForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (!pristine.validate()) {
@@ -138,12 +120,11 @@ uploadForm.addEventListener('submit', async (event) => {
   }
   const submitButton = uploadForm.querySelector('.img-upload__submit');
   submitButton.disabled = true;
-
   try {
     const formData = new FormData(uploadForm);
     await sendData(formData);
-    closeUploadForm();
     showSuccessMessage();
+    closeUploadForm();
   } catch (error) {
     showErrorMessage();
   } finally {
@@ -151,6 +132,5 @@ uploadForm.addEventListener('submit', async (event) => {
   }
 });
 
-// Esc внутри полей ввода не закрывает форму
-hashtagsField.addEventListener('keydown', blockEsc);
-descriptionField.addEventListener('keydown', blockEsc);
+hashtagsField.addEventListener('keydown', onEscInField);
+descriptionField.addEventListener('keydown', onEscInField);

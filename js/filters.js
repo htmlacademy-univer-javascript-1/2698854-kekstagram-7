@@ -5,8 +5,11 @@
 
 import { renderPictures, clearPictures } from './render-pictures.js';
 
+//Константы
+const DEBOUNCE_DELAY = 500;
+
 // Функция debounce из курса
-const debounce = (callback, timeoutDelay = 500) => {
+const debounce = (callback, timeoutDelay = DEBOUNCE_DELAY) => {
   let timeoutId;
 
   return (...rest) => {

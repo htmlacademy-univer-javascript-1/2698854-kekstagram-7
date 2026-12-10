@@ -1,4 +1,8 @@
 // Модуль отвечает за показ и скрытие сообщений об успехе/ошибке
+
+// === Константы ===
+const MAX_Z_INDEX = '2147483647';
+
 const successTemplate = document.querySelector('#success').content;
 const errorTemplate = document.querySelector('#error').content;
 const dataErrorTemplate = document.querySelector('#data-error').content;
@@ -13,10 +17,10 @@ const showMessage = (template, buttonSelector) => {
   const closeButton = messageBlock.querySelector(buttonSelector);
 
   document.body.appendChild(messageElement);
+  messageBlock.style.zIndex = MAX_Z_INDEX;
 
-  messageBlock.style.zIndex = '2147483647';
-
-  // Функция закрытия сообщения
+  // Используем function declarations — они поднимаются (hoisting),
+  // поэтому циклические ссылки работают без ошибок линтера
   function closeMessage() {
     messageBlock.remove();
     document.removeEventListener('keydown', onEscKey);
