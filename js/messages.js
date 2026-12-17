@@ -10,7 +10,8 @@ const dataErrorTemplate = document.querySelector('#data-error').content;
 // Универсальная функция показа сообщения
 const showMessage = (template, buttonSelector) => {
   // Удаляем все существующие сообщения, чтобы не было наложений
-  document.querySelectorAll('.success, .error, .data-error').forEach((el) => el.remove());
+  //если переименую в messageElement - линтер ругается, shadow-name, messageElement обьявлен ниже
+  document.querySelectorAll('.success, .error, .data-error').forEach((elementOfMessage) => elementOfMessage.remove());
 
   const messageElement = template.cloneNode(true);
   const messageBlock = messageElement.firstElementChild;

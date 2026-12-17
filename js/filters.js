@@ -6,15 +6,16 @@
 import { renderPictures, clearPictures } from './render-pictures.js';
 
 //Константы
+const filterButtons = document.querySelectorAll('.img-filters__button');
 const DEBOUNCE_DELAY = 500;
+const RANDOM_PHOTOS_COUNT = 10;
 
 // Функция debounce из курса
 const debounce = (callback, timeoutDelay = DEBOUNCE_DELAY) => {
   let timeoutId;
-
-  return (...rest) => {
+  return (...parameters) => {
     clearTimeout(timeoutId);
-    timeoutId = setTimeout(() => callback.apply(this, rest), timeoutDelay);
+    timeoutId = setTimeout(() => callback.apply(this, parameters), timeoutDelay);
   };
 };
 
@@ -24,19 +25,17 @@ const getDefaultPhotos = (photos) => photos;
 
 // Фильтр Случайные — 10 неповторяющихся фотографий
 const getRandomPhotos = (photos) => {
-  const shuffled = [...photos];
-
-  for (let i = shuffled.length - 1; i > 0; i--) {
+  const shuffledPhotos = [...photos];
+  for (let i = shuffledPhotos.length - 1; i > 0; i--) {
     const randomIndex = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[i]];
+    [shuffledPhotos[i], shuffledPhotos[randomIndex]] = [shuffledPhotos[randomIndex], shuffledPhotos[i]];
   }
-
-  return shuffled.slice(0, 10);
+  return shuffledPhotos.slice(0, RANDOM_PHOTOS_COUNT);
 };
 
 // фильтр Обсуждаемые — сортировка по убыванию количества комментариев
 const getDiscussedPhotos = (photos) =>
-  [...photos].sort((a, b) => b.comments.length - a.comments.length);
+  [...photos].sort((firstPhoto, secondPhoto) => secondPhoto.comments.length - firstPhoto.comments.length);
 
 // Словарь фильтров
 const FILTERS = {
@@ -46,49 +45,40 @@ const FILTERS = {
 };
 
 const setActiveButton = (activeButton) => {
-  const buttons = document.querySelectorAll('.img-filters__button');
-  buttons.forEach((button) => button.classList.remove('img-filters__button--active'));
+  filterButtons.forEach((button) => button.classList.remove('img-filters__button--active'));
   activeButton.classList.add('img-filters__button--active');
 };
 
-//функция перерисовки
 const applyFilter = (photos, filterId) => {
-  const filterFn = FILTERS[filterId];
-
-  if (!filterFn) {
+  const filterFunction = FILTERS[filterId];
+  if (!filterFunction) {
     return;
   }
-
   clearPictures();
-
-  const filteredPhotos = filterFn(photos);
-
+  const filteredPhotos = filterFunction(photos);
   renderPictures(filteredPhotos);
 };
 
-//Инициализация фильтров
 const initFilters = (photos) => {
   const filtersBlock = document.querySelector('.img-filters');
-
   filtersBlock.classList.remove('img-filters--inactive');
+
+  //debounce создается один раз вне обработчика
+  const debouncedApply = debounce((filterId) => {
+    applyFilter(photos, filterId);
+  });
 
   filtersBlock.addEventListener('click', (event) => {
     const filterButton = event.target.closest('.img-filters__button');
-
     if (!filterButton) {
       return;
     }
-
     if (filterButton.classList.contains('img-filters__button--active')) {
       return;
     }
-
     setActiveButton(filterButton);
 
-    const debouncedApply = debounce(() => {
-      applyFilter(photos, filterButton.id);
-    });
-    debouncedApply();
+    debouncedApply(filterButton.id);
   });
 };
 

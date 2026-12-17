@@ -4,20 +4,19 @@ import { openBigPicture } from './big-picture.js';
 const initGallery = (photos) => {
   const picturesContainer = document.querySelector('.pictures');
 
-  //один обработчик на весь контейнер с миниатюрами
   picturesContainer.addEventListener('click', (event) => {
     const pictureElement = event.target.closest('.picture');
-
     if (!pictureElement) {
       return;
     }
-
     event.preventDefault();
 
-    const allPictures = Array.from(picturesContainer.querySelectorAll('.picture'));
-    const index = allPictures.indexOf(pictureElement);
-    if (photos[index]) {
-      openBigPicture(photos[index]);
+    //теперь ищет по id а не по индексу
+    const photoId = Number(pictureElement.dataset.id);
+    const photo = photos.find((p) => p.id === photoId);
+
+    if (photo) {
+      openBigPicture(photo);
     }
   });
 };

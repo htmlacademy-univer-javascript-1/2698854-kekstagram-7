@@ -77,14 +77,14 @@ const updateScale = (value) => {
   previewImage.style.transform = `scale(${value / 100})`;
 };
 
-const decreaseScale = () => {
+const onScaleSmallerClick = () => {
   const current = parseInt(scaleValue.value, 10);
   if (current > SCALE_MIN) {
     updateScale(current - SCALE_STEP);
   }
 };
 
-const increaseScale = () => {
+const onScaleBiggerClick = () => {
   const current = parseInt(scaleValue.value, 10);
   if (current < SCALE_MAX) {
     updateScale(current + SCALE_STEP);
@@ -145,8 +145,8 @@ const updateSliderForEffect = (effectName) => {
 };
 
 // === Обработчики событий ===
-scaleSmaller.addEventListener('click', decreaseScale);
-scaleBigger.addEventListener('click', increaseScale);
+scaleSmaller.addEventListener('click', onScaleSmallerClick);
+scaleBigger.addEventListener('click', onScaleBiggerClick);
 
 effectRadios.forEach((radio) => {
   radio.addEventListener('change', (event) => {

@@ -9,7 +9,7 @@ const MAX_HASHTAGS_COUNT = 5;
 const MAX_COMMENT_LENGTH = 140;
 const HASHTAG_REGEXP = /^#[a-zа-яё0-9]{1,19}$/i;
 
-//Элементы формы
+// Элементы формы
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = uploadForm.querySelector('.img-upload__input');
 const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
@@ -54,6 +54,8 @@ const openUploadForm = () => {
   uploadOverlay.classList.remove('hidden');
   document.body.classList.add('modal-open');
   resetEditor();
+  // Навешиваем обработчик Esc только когда форма открыта (Б26)
+  document.addEventListener('keydown', onEscKeyDown);
 };
 
 //Закрытие формы
@@ -63,22 +65,24 @@ const closeUploadForm = () => {
   uploadOverlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
   pristine.reset();
+
   if (currentObjectUrl) {
     URL.revokeObjectURL(currentObjectUrl);
     currentObjectUrl = null;
   }
   resetEditor();
+  document.removeEventListener('keydown', onEscKeyDown);
 };
 
-//Обработчик Esc
-const onEscKeyDown = (event) => {
+//Обработчик Esс
+function onEscKeyDown(event) {
   if (event.key === 'Escape' && !uploadOverlay.classList.contains('hidden')) {
     if (document.querySelector('.success, .error, .data-error')) {
       return;
     }
     closeUploadForm();
   }
-};
+}
 
 //блокировка Esc внутри полей ввода
 const onEscInField = (event) => {
@@ -104,15 +108,16 @@ const updatePreview = () => {
 };
 
 // === Обработчики событий ===
+// Выбор файла
 uploadInput.addEventListener('change', () => {
   updatePreview();
   openUploadForm();
 });
 
+// Кнопка закрытия
 uploadCancelButton.addEventListener('click', closeUploadForm);
 
-document.addEventListener('keydown', onEscKeyDown);
-
+// Отправка формы через AJAX
 uploadForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (!pristine.validate()) {
@@ -132,5 +137,6 @@ uploadForm.addEventListener('submit', async (event) => {
   }
 });
 
+// Esc внутри полей ввода не закрывает форму
 hashtagsField.addEventListener('keydown', onEscInField);
 descriptionField.addEventListener('keydown', onEscInField);
